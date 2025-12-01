@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  bancochu.api:
+    build:
+      context: ../src
+      dockerfile: BancoChu.Api/Dockerfile
+    container_name: banco-chu-api
+    ports:
+      - "5000:80"
+    depends_on:
+      - bancochu.sql
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=bancochu.sql;Port=5432;Database=BancoChuDb;Username=postgres;Password=postgres
+
+  bancochu.sql:
+    image: postgres:16
+    container_name: banco-chu-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: BancoChuDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
